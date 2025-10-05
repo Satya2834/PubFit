@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+
+{% block title %}Update User - {{ user.username }} - Gym Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="fas fa-user-edit me-2"></i>Update User: {{ user.username }}
+                </h2>
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- User Info Card -->
+        <div class="col-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user me-2"></i>User Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center">
+                            <img src="{{ user.profile_img if user.profile_img else url_for('static', filename='default-avatar.svg') }}" 
+                                 alt="Profile" class="rounded-circle border" width="100" height="100" 
+                                 style="object-fit: cover;">
+                        </div>
+                        <div class="col-md-10">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Username:</strong> {{ user.username }}<br>
+                                    <strong>Phone:</strong> {{ user.phone_no or 'N/A' }}<br>
+                                    <strong>Role:</strong> {{ user.role or 'N/A' }}
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Gender:</strong> {{ user.gender or 'N/A' }}<br>
+                                    <strong>DOB:</strong> {{ user.dob or 'N/A' }}<br>
+                                    <strong>Height:</strong> {{ user.height or 'N/A' }} cm
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Weight:</strong> {{ user.weight or 'N/A' }} kg<br>
+                                    <strong>Sub Start:</strong> {{ user.sub_start_date or 'N/A' }}<br>
+                                    <strong>Sub End:</strong> {{ user.sub_end_date or 'N/A' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Password Form -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-key me-2"></i>Update Password
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="update-form">
+                        <input type="hidden" name="update_type" value="password">
+                        
+                        <div class="mb-3">
+                            <label for="update_password" class="form-label">
+                                <i class="fas fa-lock me-1"></i>New Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" class="form-control" name="update_password" id="update_password" 
+                                   required placeholder="Enter new password" minlength="6">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="confirm_password" class="form-label">
+                                <i class="fas fa-lock me-1"></i>Confirm Password <span class="text-danger">*</span>
+                            </label>
+                            <input type="password" class="form-control" id="confirm_password" 
+                                   required placeholder="Confirm new password" minlength="6">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning w-100" id="passwordSubmit">
+                            <i class="fas fa-key me-2"></i>Update Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Profile Image Form -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-camera me-2"></i>Update Profile Image
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="update_type" value="profile_img">
+                        
+                        <div class="mb-3">
+                            <img id="currentImage" 
+                                 src="{{ user.profile_img if user.profile_img else url_for('static', filename='default-avatar.svg') }}" 
+                                 alt="Current Profile" class="rounded-circle border mb-3" 
+                                 width="120" height="120" style="object-fit: cover;">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="file" class="form-label">
+                                <i class="fas fa-upload me-1"></i>Choose New Image <span class="text-danger">*</span>
+                            </label>
+                            <input type="file" class="form-control" name="file" id="file" 
+                                   accept="image/*" required onchange="previewNewImage(event)">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-upload me-2"></i>Update Image
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Goals Form -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bullseye me-2"></i>Update Nutrition Goals
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="update_type" value="goals">
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="calories_goal" class="form-label">
+                                    <i class="fas fa-fire me-1"></i>Calories (kcal/day)
+                                </label>
+                                <input type="number" class="form-control" name="calories_goal" id="calories_goal" 
+                                       value="{{ user.calories_goal or '' }}" min="0" placeholder="e.g., 2000">
+                            </div>
+                            <div class="col-6">
+                                <label for="proteins_goal" class="form-label">
+                                    <i class="fas fa-drumstick-bite me-1"></i>Proteins (g/day)
+                                </label>
+                                <input type="number" class="form-control" name="proteins_goal" id="proteins_goal" 
+                                       value="{{ user.proteins_goal or '' }}" min="0" placeholder="e.g., 150">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="fats_goal" class="form-label">
+                                    <i class="fas fa-tint me-1"></i>Fats (g/day)
+                                </label>
+                                <input type="number" class="form-control" name="fats_goal" id="fats_goal" 
+                                       value="{{ user.fats_goal or '' }}" min="0" placeholder="e.g., 65">
+                            </div>
+                            <div class="col-6">
+                                <label for="carbs_goal" class="form-label">
+                                    <i class="fas fa-bread-slice me-1"></i>Carbs (g/day)
+                                </label>
+                                <input type="number" class="form-control" name="carbs_goal" id="carbs_goal" 
+                                       value="{{ user.carbs_goal or '' }}" min="0" placeholder="e.g., 250">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-bullseye me-2"></i>Update Goals
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Personal Details Form -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-cog me-2"></i>Update Personal Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="update_type" value="personal_info">
+                        
+                        <div class="mb-3">
+                            <label for="username_display" class="form-label">
+                                <i class="fas fa-user me-1"></i>Username (Display Only)
+                            </label>
+                            <input type="text" class="form-control" id="username_display" 
+                                   value="{{ user.username }}" disabled>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="gender" class="form-label">
+                                    <i class="fas fa-venus-mars me-1"></i>Gender
+                                </label>
+                                <select class="form-select" name="gender" id="gender">
+                                    <option value="male" {{ 'selected' if user.gender == 'male' }}>Male</option>
+                                    <option value="female" {{ 'selected' if user.gender == 'female' }}>Female</option>
+                                    <option value="other" {{ 'selected' if user.gender == 'other' }}>Other</option>
+                                    <option value="prefer_not_to_say" {{ 'selected' if user.gender == 'prefer_not_to_say' }}>Prefer not to say</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label for="dob" class="form-label">
+                                    <i class="fas fa-birthday-cake me-1"></i>Date of Birth
+                                </label>
+                                <input type="date" class="form-control" name="dob" id="dob" 
+                                       value="{{ user.dob or '' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label for="height" class="form-label">
+                                    <i class="fas fa-ruler-vertical me-1"></i>Height (cm)
+                                </label>
+                                <input type="number" class="form-control" name="height" id="height" 
+                                       value="{{ user.height or '' }}" min="0" step="0.1" placeholder="e.g., 175">
+                            </div>
+                            <div class="col-6">
+                                <label for="weight" class="form-label">
+                                    <i class="fas fa-weight me-1"></i>Weight (kg)
+                                </label>
+                                <input type="number" class="form-control" name="weight" id="weight" 
+                                       value="{{ user.weight or '' }}" min="0" step="0.1" placeholder="e.g., 70.5">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-secondary w-100">
+                            <i class="fas fa-user-cog me-2"></i>Update Details
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Subscription Form -->
+        <div class="col-lg-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Update Subscription
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="update_type" value="subscription">
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="sub_start_date" class="form-label">
+                                    <i class="fas fa-calendar-plus me-1"></i>Subscription Start Date
+                                </label>
+                                <input type="date" class="form-control" name="sub_start_date" id="sub_start_date" 
+                                       value="{{ user.sub_start_date or '' }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="sub_end_date" class="form-label">
+                                    <i class="fas fa-calendar-minus me-1"></i>Subscription End Date
+                                </label>
+                                <input type="date" class="form-control" name="sub_end_date" id="sub_end_date" 
+                                       value="{{ user.sub_end_date or '' }}">
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-info w-100">
+                                    <i class="fas fa-calendar-check me-2"></i>Update Subscription
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Password confirmation validation
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordForm = document.querySelector('form[method="POST"]:has(input[name="update_password"])');
+    const passwordInput = document.getElementById('update_password');
+    const confirmInput = document.getElementById('confirm_password');
+    const submitBtn = document.getElementById('passwordSubmit');
+    
+    function validatePasswords() {
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+        
+        if (password && confirm) {
+            if (password !== confirm) {
+                confirmInput.setCustomValidity('Passwords do not match');
+                confirmInput.classList.add('is-invalid');
+                submitBtn.disabled = true;
+            } else {
+                confirmInput.setCustomValidity('');
+                confirmInput.classList.remove('is-invalid');
+                confirmInput.classList.add('is-valid');
+                submitBtn.disabled = false;
+            }
+        } else {
+            confirmInput.setCustomValidity('');
+            confirmInput.classList.remove('is-invalid', 'is-valid');
+            submitBtn.disabled = false;
+        }
+    }
+    
+    passwordInput.addEventListener('input', validatePasswords);
+    confirmInput.addEventListener('input', validatePasswords);
+    
+    passwordForm.addEventListener('submit', function(e) {
+        if (passwordInput.value !== confirmInput.value) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+        }
+    });
+});
+
+// Profile image preview
+function previewNewImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('currentImage');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// Subscription date validation
+document.querySelector('form:has(input[name="sub_start_date"])').addEventListener('submit', function(e) {
+    const startDate = new Date(document.getElementById('sub_start_date').value);
+    const endDate = new Date(document.getElementById('sub_end_date').value);
+    
+    if (startDate && endDate && endDate <= startDate) {
+        e.preventDefault();
+        alert('Subscription end date must be after start date!');
+    }
+});
+
+// Form submission feedback
+document.querySelectorAll('.update-form, form').forEach(form => {
+    form.addEventListener('submit', function() {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Updating...';
+        
+        // Reset after 3 seconds if form doesn't redirect
+        setTimeout(() => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        }, 3000);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Users - Gym Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-user-times me-2"></i>Delete Users
+                    </h4>
+                </div>
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-info-circle fa-3x text-info mb-4"></i>
+                    <h5 class="text-muted mb-4">User Deletion from Dashboard</h5>
+                    <p class="lead text-muted mb-4">
+                        To delete users, please go to the <strong>Home</strong> page where you can view all users 
+                        in organized tables and use the delete button next to each user.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-home me-2"></i>Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

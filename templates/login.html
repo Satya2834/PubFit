@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Gym Admin Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-gradient-primary">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-12 col-md-9">
+                <div class="card o-hidden border-0 shadow-lg my-5">
+                    <div class="card-body p-0">
+                        <div class="row">
+                            <div class="col-lg-6 d-none d-lg-block bg-login-image">
+                                <div class="p-5 d-flex flex-column justify-content-center align-items-center h-100" style="background: linear-gradient(45deg, #007bff, #0056b3);">
+                                    <div class="text-white text-center">
+                                        <i class="fas fa-dumbbell fa-5x mb-4 opacity-75"></i>
+                                        <h2 class="mb-4">Gym Admin Portal</h2>
+                                        <p class="lead">Manage your gym members, subscriptions, and more with our comprehensive admin dashboard.</p>
+                                        <div class="mt-4">
+                                            <div class="row text-center">
+                                                <div class="col-4">
+                                                    <i class="fas fa-users fa-2x mb-2 opacity-75"></i>
+                                                    <small class="d-block">Manage Users</small>
+                                                </div>
+                                                <div class="col-4">
+                                                    <i class="fas fa-chart-line fa-2x mb-2 opacity-75"></i>
+                                                    <small class="d-block">Track Progress</small>
+                                                </div>
+                                                <div class="col-4">
+                                                    <i class="fas fa-calendar-check fa-2x mb-2 opacity-75"></i>
+                                                    <small class="d-block">Subscriptions</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="p-5">
+                                    <div class="text-center">
+                                        <h1 class="h4 text-gray-900 mb-4">
+                                            <i class="fas fa-shield-alt text-primary me-2"></i>
+                                            Admin Login
+                                        </h1>
+                                        <p class="text-muted mb-4">Please sign in to access the admin dashboard</p>
+                                    </div>
+
+                                    <!-- Flash Messages -->
+                                    {% with messages = get_flashed_messages(with_categories=true) %}
+                                        {% if messages %}
+                                            {% for category, message in messages %}
+                                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                                    <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'info-circle' }} me-2"></i>
+                                                    {{ message }}
+                                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                                </div>
+                                            {% endfor %}
+                                        {% endif %}
+                                    {% endwith %}
+
+                                    <form method="POST" id="loginForm" class="user">
+                                        <div class="form-group mb-3">
+                                            <label for="username" class="form-label">
+                                                <i class="fas fa-user me-1"></i>Username
+                                            </label>
+                                            <input type="text" class="form-control form-control-user" 
+                                                   id="username" name="username" 
+                                                   placeholder="Enter your username..."
+                                                   required autofocus>
+                                        </div>
+                                        
+                                        <div class="form-group mb-4">
+                                            <label for="password" class="form-label">
+                                                <i class="fas fa-lock me-1"></i>Password
+                                            </label>
+                                            <div class="input-group">
+                                                <input type="password" class="form-control form-control-user" 
+                                                       id="password" name="password" 
+                                                       placeholder="Enter your password..."
+                                                       required>
+                                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-group mb-4">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="remember_me" name="remember_me">
+                                                <label class="form-check-label" for="remember_me">
+                                                    Remember me
+                                                </label>
+                                            </div>
+                                        </div>
+                                        
+                                        <button type="submit" class="btn btn-primary btn-user btn-block w-100">
+                                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                                        </button>
+                                    </form>
+                                    
+                                    <hr>
+                                    
+                                    <div class="text-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Only admin users can access this dashboard
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom Login JS -->
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordField = document.getElementById('password');
+            const toggleIcon = this.querySelector('i');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.className = 'fas fa-eye-slash';
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.className = 'fas fa-eye';
+            }
+        });
+
+        // Form submission handling
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Signing In...';
+            
+            // Reset after 5 seconds if form doesn't redirect
+            setTimeout(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }, 5000);
+        });
+
+        // Auto-fill default credentials when clicking on the info card
+        document.querySelector('.card.border-info').addEventListener('click', function() {
+            document.getElementById('username').value = 'PubFit';
+            document.getElementById('password').value = 'PubFit@123';
+        });
+
+        // Add some nice animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const card = document.querySelector('.card');
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(50px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease-out';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+    
+    <style>
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .form-control-user {
+            border-radius: 10rem;
+            padding: 1.5rem 1rem;
+        }
+        
+        .btn-user {
+            border-radius: 10rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.8rem;
+            font-weight: bold;
+            letter-spacing: 0.1rem;
+        }
+        
+        .card {
+            border-radius: 1rem;
+        }
+        
+        .text-gray-900 {
+            color: #5a5c69;
+        }
+        
+        .cursor-pointer {
+            cursor: pointer;
+        }
+        
+        .card.border-info:hover {
+            cursor: pointer;
+            background-color: #f8f9fa;
+        }
+    </style>
+</body>
+</html>
